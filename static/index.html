@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Explique-moi</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 3rem auto; padding: 0 1rem; color: #222; }
+    h1 { margin-bottom: .2rem; }
+    p.sous-titre { color: #666; margin-top: 0; }
+    form { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1.5rem 0; }
+    input { flex: 1; min-width: 200px; }
+    input, select, button { padding: .6rem; font-size: 1rem; border: 1px solid #ccc; border-radius: 6px; }
+    button { background: #1a73e8; color: white; border: none; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    #resultat { white-space: pre-wrap; line-height: 1.5; background: #f5f7fa; padding: 1rem; border-radius: 6px; min-height: 2rem; }
+    a { color: #1a73e8; }
+  </style>
+</head>
+<body>
+  <h1>Explique-moi 🧠</h1>
+  <p class="sous-titre">Tape un sujet, choisis un niveau, Gemini t'explique. — <a href="/docs">voir la doc de l'API</a></p>
+
+  <form id="formulaire">
+    <input id="sujet" placeholder="ex : la photosynthèse" required>
+    <select id="niveau">
+      <option value="enfant">Enfant</option>
+      <option value="lycéen">Lycéen</option>
+      <option value="expert">Expert</option>
+    </select>
+    <button id="bouton" type="submit">Expliquer</button>
+  </form>
+
+  <div id="resultat"></div>
+
+  <script>
+    // La page appelle simplement notre propre API avec fetch()
+    document.getElementById("formulaire").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const bouton = document.getElementById("bouton");
+      const resultat = document.getElementById("resultat");
+      bouton.disabled = true;
+      resultat.textContent = "Gemini réfléchit…";
+
+      try {
+        const reponse = await fetch("/explique", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sujet: document.getElementById("sujet").value,
+            niveau: document.getElementById("niveau").value,
+          }),
+        });
+        const data = await reponse.json();
+        resultat.textContent = reponse.ok ? data.explication : "Erreur : " + JSON.stringify(data.detail);
+      } catch (err) {
+        resultat.textContent = "Erreur réseau : " + err;
+      } finally {
+        bouton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
